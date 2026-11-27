@@ -1,0 +1,39 @@
+name: Test
+# On a real Mac: the cask passes brew's checks, installs, and nexchat runs.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  # the bump is pushed by Actions, which doesn't start push workflows: test
+  # after it too
+  workflow_run:
+    workflows: [Update]
+    types: [completed]
+
+jobs:
+  install:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tap this checkout
+        run: |
+          tap=$(brew --repository)/Library/Taps/1ay1/homebrew-nexchat
+          mkdir -p "$(dirname "$tap")"
+          ln -s "$GITHUB_WORKSPACE" "$tap"
+      - name: Style and audit
+        run: |
+          brew style --cask 1ay1/nexchat/nexchat
+          brew audit --cask --online 1ay1/nexchat/nexchat
+      - name: Install
+        run: brew install --cask 1ay1/nexchat/nexchat
+      - name: Runs
+        run: |
+          test -d /Applications/nexchat.app
+          ! xattr -p com.apple.quarantine /Applications/nexchat.app 2>/dev/null
+          nexchat --version
+          codesign --verify --deep /Applications/nexchat.app
+      - name: Uninstall
+        run: |
+          brew uninstall --cask --zap nexchat
+          test ! -e /Applications/nexchat.app
+          ! command -v nexchat
