@@ -14,26 +14,17 @@ cask "nexchat" do
   end
 
   depends_on arch: :arm64
-  depends_on macos: ">= :big_sur"
+  depends_on macos: :big_sur
 
   app "nexchat.app"
-  # `nexchat` (and `nexchat --tui`) in the terminal: a shim, not a symlink,
-  # so the app still finds its bundle and nexchat-tui beside it
-  shimscript = "#{staged_path}/nexchat.wrapper.sh"
-  binary shimscript, target: "nexchat"
-
-  preflight do
-    File.write shimscript, <<~EOS
-      #!/bin/sh
-      exec '#{appdir}/nexchat.app/Contents/MacOS/nexchat' "$@"
-    EOS
-  end
+  # `nexchat` (and `nexchat --tui`) in the terminal: a wrapper, not a
+  # symlink, so the app still finds its bundle and nexchat-tui beside it
+  command_wrapper "nexchat", executable: "#{appdir}/nexchat.app/Contents/MacOS/nexchat"
 
   # the app is ad-hoc signed, not notarized yet: without this, macOS refuses
   # to open it the first time. Installing it with brew is the consent.
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args: ["-dr", "com.apple.quarantine", "#{appdir}/nexchat.app"]
+  postflight_steps do
+    run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/nexchat.app"], must_succeed: false
   end
 
   zap trash: [
