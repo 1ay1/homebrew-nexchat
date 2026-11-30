@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  actions: write    # to start Test after a bump
 
 jobs:
   bump:
@@ -28,6 +29,7 @@ jobs:
         if: steps.latest.outputs.new
         env:
           V: ${{ steps.latest.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           sum=$(curl -fsSL "https://github.com/1ay1/nexchat/releases/download/v$V/SHA256SUMS.txt" |
                 awk -v f="nexchat-$V-macos-arm64.dmg" '{ sub(/^\.\//, "", $2) } $2 == f { print $1 }')
@@ -37,3 +39,6 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -am "nexchat $V"
           git push
+          # a push made with GITHUB_TOKEN doesn't start push workflows;
+          # a dispatch does: test the new version on a Mac
+          gh workflow run test.yml --ref main

@@ -1,14 +1,20 @@
 name: Test
 # On a real Mac: the cask passes brew's checks, installs, and nexchat runs.
+# Runs on pushes, when Update bumps the cask (it starts this itself), and
+# weekly, for changes in Homebrew's own rules.
 on:
   push:
   pull_request:
   workflow_dispatch:
-  # the bump is pushed by Actions, which doesn't start push workflows: test
-  # after it too
-  workflow_run:
-    workflows: [Update]
-    types: [completed]
+  schedule:
+    - cron: '23 5 * * 1'
+
+env:
+  # brew audit --online asks GitHub's API about the release; without a token
+  # that's the shared runner IP's 60 requests an hour, often already used up
+  HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_INSTALL_CLEANUP: 1
 
 jobs:
   install:
