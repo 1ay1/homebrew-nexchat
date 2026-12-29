@@ -21,13 +21,13 @@ if not arm:
 cask = open(CASK).read()
 # first back to Apple Silicon only, then Intel if there is one
 cask = re.sub(r'^  arch .*\n\n', '', cask, flags=re.M)
-cask = cask.replace('macos-#{arch}.dmg', 'macos-arm64.dmg')
+cask = cask.replace('#{version}-macos-#{arch}.dmg', '#{version}-macos-arm64.dmg')
 if 'depends_on arch:' not in cask:
     cask = cask.replace('  depends_on :macos\n', '  depends_on arch: :arm64\n  depends_on :macos\n')
 sha = f'"{arm}"'
 if intel:
     cask = cask.replace('  version ', '  arch arm: "arm64", intel: "x86_64"\n\n  version ', 1)
-    cask = cask.replace('macos-arm64.dmg', 'macos-#{arch}.dmg')
+    cask = cask.replace('#{version}-macos-arm64.dmg', '#{version}-macos-#{arch}.dmg')
     cask = cask.replace('  depends_on arch: :arm64\n', '')
     sha = f'arm:   "{arm}",\n         intel: "{intel}"'
 cask = re.sub(r'^  version ".*"', f'  version "{version}"', cask, flags=re.M)

@@ -8,9 +8,17 @@ cask "nexchat" do
   desc "IRC client: HexChat continued, in a window and in the terminal"
   homepage "https://1ay1.github.io/nexchat/"
 
+  # the newest release that has its Mac build: a release can be out before it
   livecheck do
     url :url
-    strategy :github_latest
+    strategy :github_releases do |json|
+      json.map do |release|
+        next if release["draft"] || release["prerelease"]
+        next if release["assets"].none? { |asset| asset["name"].end_with?("-macos-arm64.dmg") }
+
+        release["tag_name"].delete_prefix("v")
+      end
+    end
   end
 
   depends_on arch: :arm64
