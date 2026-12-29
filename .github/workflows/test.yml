@@ -17,8 +17,25 @@ env:
   HOMEBREW_NO_INSTALL_CLEANUP: 1
 
 jobs:
+  # an Intel Mac too, when the cask has a build for it
+  macs:
+    runs-on: ubuntu-latest
+    outputs:
+      os: ${{ steps.os.outputs.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: os
+        run: |
+          if grep -q 'intel:' Casks/nexchat.rb; then os='["macos-latest","macos-15-intel"]'; else os='["macos-latest"]'; fi
+          echo "os=$os" >> "$GITHUB_OUTPUT"
+
   install:
-    runs-on: macos-latest
+    needs: macs
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.macs.outputs.os) }}
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Tap this checkout

@@ -1,6 +1,6 @@
 name: Update
-# Every few hours: if nexchat has a new release, point the cask at it (the
-# version and the .dmg's checksum from the release's SHA256SUMS.txt) and
+# Every few hours: if nexchat has new Mac builds, point the cask at them (the
+# version and the .dmgs' checksums from the release's SHA256SUMS.txt) and
 # push. Needs no secrets: it only writes to this repository.
 on:
   schedule:
@@ -16,28 +16,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Latest release
-        id: latest
-        run: |
-          loc=$(curl -fsSI -o /dev/null -w '%{redirect_url}' https://github.com/1ay1/nexchat/releases/latest)
-          v=${loc##*/v}
-          have=$(sed -n 's/^  version "\(.*\)"/\1/p' Casks/nexchat.rb)
-          echo "latest $v, cask $have"
-          echo "version=$v" >> "$GITHUB_OUTPUT"
-          [ "$v" != "$have" ] && echo "new=1" >> "$GITHUB_OUTPUT" || true
       - name: Bump
-        if: steps.latest.outputs.new
         env:
-          V: ${{ steps.latest.outputs.version }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          sum=$(curl -fsSL "https://github.com/1ay1/nexchat/releases/download/v$V/SHA256SUMS.txt" |
-                awk -v f="nexchat-$V-macos-arm64.dmg" '{ sub(/^\.\//, "", $2) } $2 == f { print $1 }')
-          [ -n "$sum" ] || { echo "no macOS build in v$V"; exit 1; }
-          sed -i "s/^  version \".*\"/  version \"$V\"/; s/^  sha256 \".*\"/  sha256 \"$sum\"/" Casks/nexchat.rb
+          repo=https://github.com/1ay1/nexchat
+          loc=$(curl -fsSI -o /dev/null -w '%{redirect_url}' "$repo/releases/latest")
+          v=${loc##*/v}
+          curl -fsSL -o "$RUNNER_TEMP/sums" "$repo/releases/download/v$v/SHA256SUMS.txt"
+          python3 .github/bump.py "$v" "$RUNNER_TEMP/sums"
+          git diff --quiet && { echo "nothing new"; exit 0; }
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -am "nexchat $V"
+          git commit -am "nexchat $v"
           git push
           # a push made with GITHUB_TOKEN doesn't start push workflows;
           # a dispatch does: test the new version on a Mac

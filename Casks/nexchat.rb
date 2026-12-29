@@ -5,7 +5,7 @@ cask "nexchat" do
   url "https://github.com/1ay1/nexchat/releases/download/v#{version}/nexchat-#{version}-macos-arm64.dmg",
       verified: "github.com/1ay1/nexchat/"
   name "nexchat"
-  desc "IRC client: HexChat continued, on GTK4 and in the terminal"
+  desc "IRC client: HexChat continued, in a window and in the terminal"
   homepage "https://1ay1.github.io/nexchat/"
 
   livecheck do
