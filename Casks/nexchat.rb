@@ -1,6 +1,6 @@
 cask "nexchat" do
-  version "0.3.2"
-  sha256 "ec637409387998ca30ff3bd0b96baf838bb6f41c904b6618ceed39e929cc8471"
+  version "0.5.2"
+  sha256 "ad7b2529d306c9fad73021c747ad337607916e56d7e2b214600f8604c7cbb1fb"
 
   url "https://github.com/1ay1/nexchat/releases/download/v#{version}/nexchat-#{version}-macos-arm64.dmg",
       verified: "github.com/1ay1/nexchat/"
