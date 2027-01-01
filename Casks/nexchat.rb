@@ -1,8 +1,11 @@
 cask "nexchat" do
-  version "0.5.2"
-  sha256 "ad7b2529d306c9fad73021c747ad337607916e56d7e2b214600f8604c7cbb1fb"
+  arch arm: "arm64", intel: "x86_64"
 
-  url "https://github.com/1ay1/nexchat/releases/download/v#{version}/nexchat-#{version}-macos-arm64.dmg",
+  version "0.7.2"
+  sha256 arm:   "0f3bd29630329015e29458896bca9b28b5751402c756acf54ef969a78a78bb4e",
+         intel: "079f6c884fcda54ae8118e73ede520c89e326305425619142fe81aa9692abead"
+
+  url "https://github.com/1ay1/nexchat/releases/download/v#{version}/nexchat-#{version}-macos-#{arch}.dmg",
       verified: "github.com/1ay1/nexchat/"
   name "nexchat"
   desc "IRC client: HexChat continued, in a window and in the terminal"
@@ -21,7 +24,6 @@ cask "nexchat" do
     end
   end
 
-  depends_on arch: :arm64
   depends_on :macos
 
   app "nexchat.app"
